@@ -42,6 +42,14 @@ O estudo das três formas de crescer está em **[FASE4.md](FASE4.md)**, com as 4
 - [x] **Modo Escola com filtro por capítulo** e 40 perguntas.
 - [x] **Arte das 25 histórias novas**: as 25 imagens em `src/assets/historias/`, a 960×320, no estilo das primeiras.
 
+## Fase 5 — APK para Android (feita)
+
+- [x] **Projecto Android** em `android/` (Capacitor), com o pacote `ao.angobot.biblico`, ícones e splash próprios.
+- [x] **100% offline**: o manifesto não pede permissão de rede e o jogo é servido dos ficheiros empacotados.
+- [x] **APK de teste** compilado no GitHub Actions (`.github/workflows/android.yml`), com verificação de permissões e do conteúdo, artefacto em cada push para o `main`.
+- [x] **Release** com o APK quando se empurra uma etiqueta `v*`.
+- [ ] **Teste no telemóvel do Martinho**: instalar, jogar offline e dizer o que falha.
+
 ## Regras que não mudam
 
 - O `id` de um nível nunca muda depois de publicado: é por ele que o progresso é guardado.

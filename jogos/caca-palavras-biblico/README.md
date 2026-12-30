@@ -1,6 +1,6 @@
 # Caça-Palavras Bíblico
 
-Quarenta histórias da Bíblia, da Criação a Pentecostes, num caça-palavras com cronómetro, cinco modos de jogo e um mascote que ajuda. Funciona sem internet.
+Quarenta histórias da Bíblia, da Criação a Pentecostes, num caça-palavras com cronómetro, cinco modos de jogo e um mascote que ajuda. Funciona **100% sem internet** — e o APK nem pede permissão de rede.
 
 ![Ecrã do jogo](arte/ecra-do-jogo.jpg)
 
@@ -19,6 +19,54 @@ npm run dev        # abre em http://localhost:5173
 | `npm test` | Corre os testes |
 | `npm run build` | Verifica os tipos e cria a versão final em `dist/` |
 | `npm run preview` | Abre a versão final. O `dist/index.html` não funciona com dois cliques |
+
+## APK para Android
+
+O jogo instala-se como uma aplicação normal: abre no ecrã inteiro, sem barra de
+endereço e sem internet. Chama-se **Caça-Palavras Bíblico**, o pacote é
+`ao.angobot.biblico` e a versão vai em `package.json` e em
+`android/app/build.gradle` (`versionCode` e `versionName`).
+
+### Instalar no telemóvel
+
+1. Descarrega o `app-debug.apk` da última corrida em **Actions → APK Android**
+   (ou da Release, quando houver etiqueta `v*`).
+2. No telemóvel, abre o ficheiro descarregado e aceita instalar de «origens
+   desconhecidas» para o navegador ou para a app de ficheiros. É o aviso normal
+   do Android para apps que não vêm da Play Store.
+3. Se o Play Protect avisar, escolhe «Instalar mesmo assim»: o APK é assinado
+   com a chave de teste do Android (build *debug*), que serve para testar.
+
+Para actualizar, instala o APK novo por cima: os dados do jogo (progresso,
+estrelas, cartões) ficam guardados.
+
+### 100% offline
+
+- Não há uma única chamada de rede no código: as imagens, os tipos de letra e os
+  versículos vão dentro do APK.
+- O `AndroidManifest.xml` **não pede a permissão de internet** (nem
+  `ACCESS_NETWORK_STATE`), por isso o Android impede qualquer ligação, mesmo que
+  um dia entrasse uma dependência distraída.
+- O Capacitor serve o jogo a partir dos ficheiros empacotados
+  (`WebViewLocalServer`), por isso nada precisa de sair do telemóvel.
+- O `npm run apk:verificar` e o workflow confirmam que o APK não pede rede e que
+  leva o jogo e as 40 imagens lá dentro.
+
+### Compilar à mão
+
+Precisas de Node 24 (o Capacitor CLI exige-o), JDK 21 e o Android SDK.
+
+```bash
+npm ci
+npm run apk:debug        # build + cap sync + gradlew assembleDebug
+npm run apk:verificar    # confere conteúdo, permissões e sha256
+```
+
+O APK fica em `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+O workflow `.github/workflows/android.yml` faz o mesmo em cada push para o
+`main`: corre os testes, compila, verifica que não há permissões de rede e
+guarda o APK como artefacto.
 
 ## Modos de jogo
 
@@ -91,6 +139,8 @@ Cada palavra tem pelo menos 3 letras e, no máximo, o tamanho do tabuleiro. O ta
 | `src/data/questions.ts` | A pergunta de cada história, no Modo Escola |
 | `src/utils/progress.ts` | Guarda e lê o progresso, as estrelas, as moedas, os cartões e o Diário |
 | `src/utils/day.ts` | Data do Diário e a semente que dá sempre o mesmo tabuleiro |
+| `android/` | Projecto Android do APK (ícones, splash, manifesto sem rede) |
+| `capacitor.config.ts` | Nome, pacote e pasta web que o APK usa |
 | `arte/` | Imagens originais. Não vão dentro do jogo |
 
 ## Regras de escrita

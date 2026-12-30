@@ -1,8 +1,8 @@
 {
   "name": "caca-palavras-biblico",
   "private": true,
-  "version": "0.1.0",
-  "description": "Caça-Palavras Bíblico: 15 histórias da Bíblia num caça-palavras em 3D.",
+  "version": "1.0.0",
+  "description": "Caça-Palavras Bíblico: 40 histórias da Bíblia num caça-palavras, também em APK offline.",
   "author": "AngoBot Digital AO",
   "license": "UNLICENSED",
   "type": "module",
@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "npm run typecheck && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "apk:sync": "npm run build && cap sync android",
+    "apk:debug": "npm run apk:sync && cd android && ./gradlew assembleDebug",
+    "apk:verificar": "bash scripts/verificar-apk.sh"
   },
   "dependencies": {
     "@capacitor/app": "^9.0.3",
@@ -26,6 +29,8 @@
     "react-dom": "19.2.6"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@tailwindcss/vite": "4.1.17",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
