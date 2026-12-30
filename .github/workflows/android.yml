@@ -96,7 +96,28 @@ jobs:
             jogos/caca-palavras-biblico/android/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
 
-      - name: Publicar na Release (etiquetas v*)
+      # Release rolante: cada push para o main deixa aqui o APK mais recente, para
+      # se descarregar directamente no telemóvel.
+      - name: Publicar o APK da última versão (main)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: APK de teste (última versão)
+          prerelease: true
+          body: |
+            APK de teste do **Caça-Palavras Bíblico**, 100% offline.
+
+            Descarrega o `app-debug.apk`, abre-o no telemóvel e aceita instalar de
+            origens desconhecidas. Vem assinado com a chave de teste do Android
+            (build *debug*), por isso o Play Protect pode pedir «Instalar mesmo assim».
+
+            O manifesto não pede permissão de rede: o jogo não tem como ir à internet.
+          files: |
+            jogos/caca-palavras-biblico/android/app/build/outputs/apk/debug/app-debug.apk
+            jogos/caca-palavras-biblico/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+
+      - name: Publicar na Release da versão (etiquetas v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
