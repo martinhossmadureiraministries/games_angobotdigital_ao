@@ -157,6 +157,9 @@ Custa **uma faixa de CSS, um campo `chapter` nos dados e meia dúzia de testes**
 
 ---
 
+> **Decidido e feito:** seguimos a **proposta C**. As 40 histórias, os seis capítulos, os dez
+> baús, as roupas, os cartões, os ecrãs e a arte das 25 histórias novas estão prontos.
+
 ## As 40 histórias
 
 As 15 primeiras são as de hoje (ficam com o mesmo `id`). As outras 25 estão prontas a escrever: palavras, bónus e pergunta da Escola já pensados.

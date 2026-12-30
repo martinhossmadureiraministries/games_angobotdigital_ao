@@ -109,7 +109,7 @@ export default function App() {
       const found = Object.keys(game.found).length
       setProgress((old) => (found > old.best ? { ...old, best: found } : old))
     } else if (extra.mode === 'diario' && finished === 'won') {
-      setProgress((old) => markDaily(old, dayKey()))
+      setProgress((old) => markDaily(old, dayKey(), extra.levelId))
     }
     // Só quando o tabuleiro acaba; o resto muda a cada palavra encontrada.
     // eslint-disable-next-line react-hooks/exhaustive-deps

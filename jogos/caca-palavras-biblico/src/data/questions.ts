@@ -88,6 +88,131 @@ export const QUESTIONS: Record<string, Question> = {
     options: ['Dois anjos', 'Os soldados romanos', 'José de Arimateia'],
     right: 0,
   },
+  'criacao': {
+    ask: 'Que fez Deus no primeiro dia?',
+    options: ['A luz', 'O mar', 'Os animais'],
+    right: 0,
+  },
+  'caim-e-abel': {
+    ask: 'Que fez Caim ao irmão?',
+    options: ['Levá-lo ao Egipto', 'Matá-lo no campo', 'Dar-lhe o rebanho'],
+    right: 1,
+  },
+  'torre-de-babel': {
+    ask: 'Porque pararam a torre?',
+    options: ['Faltou o tijolo', 'Chegou a chuva', 'Deus confundiu as línguas'],
+    right: 2,
+  },
+  'abraao-parte': {
+    ask: 'O que pediu Deus a Abrão?',
+    options: ['Sair da sua terra', 'Ficar em Ur', 'Construir um barco'],
+    right: 0,
+  },
+  'isaque-na-montanha': {
+    ask: 'Que respondeu Abraão sobre o cordeiro?',
+    options: ['Não há cordeiro', 'Trouxemos um carneiro', 'Deus proverá para si o cordeiro'],
+    right: 2,
+  },
+  'jaco-e-a-escada': {
+    ask: 'O que viu Jacó no sonho?',
+    options: ['Uma escada com anjos', 'Um exército', 'Um jardim'],
+    right: 0,
+  },
+  'sarca-ardente': {
+    ask: 'Porque se admirou Moisés?',
+    options: ['O monte tremia', 'A sarça ardia sem se consumir', 'O rio secou'],
+    right: 1,
+  },
+  'mana-no-deserto': {
+    ask: 'O que era o maná?',
+    options: ['O pão que o Senhor deu', 'Uma fruta do deserto', 'Um peixe do Nilo'],
+    right: 0,
+  },
+  'dez-mandamentos': {
+    ask: 'Onde recebeu Moisés os mandamentos?',
+    options: ['No deserto de Sur', 'Em Jericó', 'No monte Sinai'],
+    right: 2,
+  },
+  'raabe-e-os-espias': {
+    ask: 'Como ajudou Raabe os espias?',
+    options: ['Levou-os ao palácio', 'Escondeu-os no telhado', 'Deu-lhes cavalos'],
+    right: 1,
+  },
+  'sansao-e-os-filisteus': {
+    ask: 'Onde estava a força de Sansão?',
+    options: ['No seu cabelo', 'Na sua espada', 'No seu escudo'],
+    right: 0,
+  },
+  'rute-e-noemi': {
+    ask: 'Que disse Rute a Noemi?',
+    options: ['O teu povo é o meu povo', 'Vou voltar para Moabe', 'Não posso seguir-te'],
+    right: 0,
+  },
+  'samuel-ouve-deus': {
+    ask: 'Que respondeu Samuel?',
+    options: ['Não quero ouvir', 'Fala, porque o teu servo ouve', 'Estou a dormir'],
+    right: 1,
+  },
+  'salomao-e-a-sabedoria': {
+    ask: 'O que pediu Salomão a Deus?',
+    options: ['Riquezas', 'Um exército', 'Um coração entendido'],
+    right: 2,
+  },
+  'elias-no-carmelo': {
+    ask: 'O que caiu sobre o altar de Elias?',
+    options: ['Fogo', 'Chuva', 'Maná'],
+    right: 0,
+  },
+  'fornalha-ardente': {
+    ask: 'Quem andava com os três jovens na fornalha?',
+    options: ['O rei', 'Um anjo', 'Um soldado'],
+    right: 1,
+  },
+  'fuga-para-o-egipto': {
+    ask: 'Porque fugiu a família para o Egipto?',
+    options: ['Para pagar impostos', 'Para visitar parentes', 'Por causa de Herodes'],
+    right: 2,
+  },
+  'tentacao-no-deserto': {
+    ask: 'Que respondeu Jesus à tentação?',
+    options: ['Nem só de pão viverá o homem', 'Vou fazer um milagre', 'Não tenho fome'],
+    right: 0,
+  },
+  'tempestade-acalmada': {
+    ask: 'Que disse Jesus ao mar?',
+    options: ['Afasta-te', 'Cala-te, aquieta-te', 'Enche-te'],
+    right: 1,
+  },
+  'bartimeu-ve': {
+    ask: 'O que pediu Bartimeu a Jesus?',
+    options: ['Dinheiro', 'Ser levado a casa', 'Poder ver'],
+    right: 2,
+  },
+  'bom-samaritano': {
+    ask: 'Quem ajudou o homem ferido?',
+    options: ['Um sacerdote', 'Um levita', 'Um samaritano'],
+    right: 2,
+  },
+  'filho-prodigo': {
+    ask: 'O que fez o pai quando o filho voltou?',
+    options: ['Fechou a porta', 'Correu e abraçou-o', 'Pediu contas'],
+    right: 1,
+  },
+  'mulher-samaritana': {
+    ask: 'Que ofereceu Jesus à mulher?',
+    options: ['Água viva', 'Um poço novo', 'Pão do céu'],
+    right: 0,
+  },
+  'ultima-ceia': {
+    ask: 'O que disse Jesus sobre o pão?',
+    options: ['Fazei isto em memória de mim', 'Guardai-o para amanhã', 'Reparti-o pelos pobres'],
+    right: 0,
+  },
+  'pentecostes': {
+    ask: 'O que encheu os discípulos em Jerusalém?',
+    options: ['Uma nuvem', 'O Espírito Santo', 'O orvalho'],
+    right: 1,
+  },
 }
 
 export const questionFor = (levelId: string) => QUESTIONS[levelId]

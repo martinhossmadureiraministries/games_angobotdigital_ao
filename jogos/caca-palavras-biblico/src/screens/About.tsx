@@ -39,16 +39,16 @@ export function About({ onBack }: { onBack: () => void }) {
             <div>
               <dt>Modos de jogo</dt>
               <dd>
-                Aventura, com 15 etapas e estrelas; Clássico, com as histórias à escolha; Escola,
-                sem tempo e com uma pergunta no fim; Desafio, um minuto por tabuleiro; e Diário,
-                um tabuleiro por dia.
+                Aventura, com 40 etapas em seis capítulos, chefes e estrelas; Clássico, com as
+                histórias à escolha; Escola, sem tempo, com filtro por capítulo e uma pergunta no
+                fim; Desafio, um minuto por tabuleiro; e Diário, um tabuleiro por dia.
               </dd>
             </div>
             <div>
               <dt>Colecção</dt>
               <dd>
-                Um cartão por história, um por dia de Diário e três dourados que saem dos baús da
-                Aventura. As estrelas dão moedas, e as moedas compram dicas.
+                Um cartão por história, um por dia de Diário e nove dourados — três dos baús e seis
+                dos chefes de capítulo. As estrelas dão moedas, e as moedas compram dicas.
               </dd>
             </div>
             <div>

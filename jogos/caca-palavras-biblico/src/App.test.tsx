@@ -4,6 +4,7 @@ import App from './App'
 import { levels } from './data/levels'
 import { QUESTIONS } from './data/questions'
 import { clean } from './utils/board'
+import { formatClock } from './utils/format'
 import { loadProgress } from './utils/progress'
 
 const android = vi.hoisted(() => ({ back: () => {}, minimize: vi.fn() }))
@@ -17,6 +18,7 @@ vi.mock('@capacitor/app', () => ({
   },
 }))
 
+// A primeira e a segunda histórias dão o par «jogar»/«abrir a seguinte».
 const [garden, ark] = levels
 const TILE = 40
 
@@ -109,17 +111,17 @@ test('também se joga por toques e com o teclado', () => {
 test('o tempo só conta com o jogo à vista e sem diálogos', () => {
   openGame()
   pass(2000)
-  expect(screen.getByText('2:58')).toBeTruthy()
+  expect(screen.getByText(formatClock(garden.timeLimit - 2))).toBeTruthy()
   hide(true)
   pass(60_000)
   hide(false)
-  expect(screen.getByText('2:58')).toBeTruthy()
+  expect(screen.getByText(formatClock(garden.timeLimit - 2))).toBeTruthy()
   click('Como jogar')
   pass(60_000)
-  expect(screen.getByText('2:58')).toBeTruthy()
+  expect(screen.getByText(formatClock(garden.timeLimit - 2))).toBeTruthy()
   fireEvent.click(dialog('Como jogar').getByRole('button', { name: 'Percebi' }))
   pass(1000)
-  expect(screen.getByText('2:57')).toBeTruthy()
+  expect(screen.getByText(formatClock(garden.timeLimit - 3))).toBeTruthy()
 })
 
 test('abrir e fechar a ajuda depressa não congela o tempo', () => {
@@ -129,7 +131,7 @@ test('abrir e fechar a ajuda depressa não congela o tempo', () => {
     click('Como jogar')
     fireEvent.click(dialog('Como jogar').getByRole('button', { name: 'Percebi' }))
   }
-  expect(screen.getByText('2:58')).toBeTruthy()
+  expect(screen.getByText(formatClock(garden.timeLimit - 2))).toBeTruthy()
 })
 
 test('quando o tempo acaba, dá para tentar outra vez', () => {
@@ -180,7 +182,11 @@ test('um nível bloqueado explica o que falta', () => {
   pass(3000)
   click(/^Clássico/)
   click(/David e Golias/)
-  expect(screen.getByRole('alert').textContent).toBe('Conclui o nível 2 para abrires o nível 3.')
+  // David e Golias já não é o terceiro: a mensagem segue a posição nova.
+  const i = levels.findIndex((level) => level.id === 'david-e-golias')
+  expect(screen.getByRole('alert').textContent).toBe(
+    `Conclui o nível ${i} para abrires o nível ${i + 1}.`
+  )
 })
 
 test('o menu mostra os quatro modos', () => {
@@ -195,7 +201,7 @@ test('a aventura só abre a etapa seguinte depois da anterior', () => {
   render(<App />)
   pass(3000)
   click(/^Aventura/)
-  click(/Etapa 3/)
+  click(/^Etapa 3:/)
   expect(screen.getByRole('alert').textContent).toBe('Conclui a etapa 2 para abrires a etapa 3.')
 })
 
@@ -251,7 +257,7 @@ test('o peregrino só veste as roupas que já abriu', () => {
   pass(3000)
   click('Peregrino')
   expect(screen.getByRole('button', { name: /Peregrino, escolhida/ })).toBeTruthy()
-  const pastor = screen.getByRole('button', { name: /Pastor, faltam 9 estrelas/ })
+  const pastor = screen.getByRole('button', { name: /Pastor, faltam 30 estrelas/ })
   fireEvent.click(pastor)
   expect(loadProgress().outfit).toBe('peregrino')
 })
@@ -260,8 +266,8 @@ test('a colecção começa vazia e mostra os cartões por ganhar em cinzento', (
   render(<App />)
   pass(3000)
   click('Colecção')
-  expect(screen.getByText('0 / 18')).toBeTruthy()
-  expect(document.querySelectorAll('.verse-card.is-locked')).toHaveLength(18)
+  expect(screen.getByText('0 / 49')).toBeTruthy()
+  expect(document.querySelectorAll('.verse-card.is-locked')).toHaveLength(49)
   expect(screen.getByText(/Ainda não há dias de Diário/)).toBeTruthy()
   fireEvent.click(screen.getAllByRole('button', { name: 'Voltar' }).at(-1)!)
   expect(screen.getByText('Escolhe o teu modo')).toBeTruthy()
@@ -282,19 +288,19 @@ test('o nível concluído deixa o cartão a cores na colecção', () => {
   render(<App />)
   pass(3000)
   click('Colecção')
-  expect(screen.getByText('1 / 18')).toBeTruthy()
-  expect(document.querySelectorAll('.verse-card.is-locked')).toHaveLength(17)
+  expect(screen.getByText('1 / 49')).toBeTruthy()
+  expect(document.querySelectorAll('.verse-card.is-locked')).toHaveLength(48)
   expect(screen.getByText(garden.name)).toBeTruthy()
   expect(screen.getByText(`«${garden.verse}»`)).toBeTruthy()
 })
 
-test('o baú abre quando as três primeiras etapas estão feitas', () => {
-  const feitas = levels.slice(0, 3)
+test('o baú abre quando as quatro primeiras etapas estão feitas', () => {
+  const feitas = levels.slice(0, 4)
   localStorage.setItem(
     'biblico-v3-progress',
     JSON.stringify({
       version: 3,
-      current: levels[3].id,
+      current: levels[4].id,
       completed: feitas.map((level) => level.id),
       stars: Object.fromEntries(feitas.map((level) => [level.id, 3])),
       boards: {},
@@ -304,7 +310,7 @@ test('o baú abre quando as três primeiras etapas estão feitas', () => {
   pass(3000)
   click(/^Aventura/)
 
-  const fechado = screen.getByRole('button', { name: /Baú das etapas 1 a 3, pronto a abrir/ })
+  const fechado = screen.getByRole('button', { name: /Baú das etapas 1 a 4, pronto a abrir/ })
   fireEvent.click(fechado)
   const aviso = dialog('Baú aberto!')
   expect(aviso.getByText(/15 moedas/)).toBeTruthy()
@@ -312,9 +318,9 @@ test('o baú abre quando as três primeiras etapas estão feitas', () => {
 
   const depois = loadProgress()
   expect(depois.chests).toEqual(['bau-1'])
-  // 9 estrelas dão 90 moedas, mais as 15 do baú.
-  expect(depois.coins).toBe(105)
-  expect(screen.getByRole('button', { name: /Baú das etapas 1 a 3, aberto/ })).toBeTruthy()
+  // 12 estrelas dão 120 moedas, mais as 15 do baú.
+  expect(depois.coins).toBe(135)
+  expect(screen.getByRole('button', { name: /Baú das etapas 1 a 4, aberto/ })).toBeTruthy()
 })
 
 test('sem dicas, compra-se uma por moedas', () => {

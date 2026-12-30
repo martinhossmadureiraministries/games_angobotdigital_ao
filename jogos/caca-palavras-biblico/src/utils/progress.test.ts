@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
-import { CHESTS, GOLDEN_CARDS } from '../data/chests'
+import { CHESTS, GOLDEN_CARDS, chapterCard } from '../data/chests'
+import { chapterViews } from '../data/chapters'
 import { levels, type LevelDef } from '../data/levels'
 import { OUTFITS } from '../data/outfits'
 import { generateBoard } from './board'
@@ -28,6 +29,7 @@ import {
   parseProgress,
   payCoins,
   passSecond,
+  readDayCard,
   resetSchool,
   saveProgress,
   serialize,
@@ -36,7 +38,11 @@ import {
   startBoard,
 } from './progress'
 
-const [garden, ark, david] = levels
+/** Três histórias com papel fixo nos testes, independentes da ordem da Aventura. */
+const porId = (id: string) => levels.find((level) => level.id === id)!
+const garden = porId('jardim-do-eden')
+const ark = porId('arca-de-noe')
+const david = porId('david-e-golias')
 const start = () => startBoard(emptyProgress(), garden.id, generateBoard(garden, 60))
 const stored = (value: unknown) => JSON.parse(JSON.stringify(value))
 
@@ -52,8 +58,10 @@ describe('durante o jogo', () => {
     })
     expect(boardStatus(garden, progress.boards[garden.id])).toBe('won')
     expect(progress.completed).toEqual([garden.id])
-    expect([isUnlocked(progress, 1), isUnlocked(progress, 2)]).toEqual([true, false])
-    expect(firstPending(progress)).toBe(1)
+    // Concluir o Éden abre a etapa seguinte e só essa.
+    const i = levels.findIndex((level) => level.id === garden.id)
+    expect([isUnlocked(progress, i + 1), isUnlocked(progress, i + 2)]).toEqual([true, false])
+    expect(firstPending(progress)).toBe(levels.findIndex((level) => level.id === 'criacao'))
     expect(openBoard(progress, garden)).toBeUndefined()
   })
 
@@ -113,7 +121,9 @@ describe('guardar e voltar a abrir', () => {
   })
 
   test('se as palavras do nível mudarem, monta-se um tabuleiro novo', () => {
-    const changed = [{ ...garden, words: [...garden.words.slice(1), 'PARAÍSO'] }, ...levels.slice(1)]
+    const changed = levels.map((level) =>
+      level.id === garden.id ? { ...level, words: [...level.words.slice(1), 'PARAÍSO'] } : level
+    )
     const progress = parseProgress(stored(serialize({ ...start(), completed: [garden.id] })), changed)!
     expect(progress.boards).toEqual({})
     expect(progress.completed).toEqual([garden.id])
@@ -139,6 +149,7 @@ describe('progresso das primeiras versões, guardado pelo número do nível', ()
     const old = legacy()
     localStorage.setItem(key, JSON.stringify(old))
     const progress = loadProgress()
+    // A ordem mudou, mas o tabuleiro a meio da Arca continua a ser o que se retoma.
     expect(progress.current).toBe(ark.id)
     expect(progress.completed).toEqual([garden.id])
     expect(progress.boards[ark.id].letters).toEqual(old.boards[1].letters)
@@ -152,7 +163,7 @@ describe('progresso das primeiras versões, guardado pelo número do nível', ()
     )
     const progress = loadProgress()
     expect(progress.completed).toHaveLength(7)
-    expect(progress.current).toBe(levels[7].id)
+    expect(progress.current).toBe(levels[firstPending(progress)].id)
   })
 })
 
@@ -190,12 +201,12 @@ describe('estrelas e diário', () => {
   })
 
   test('o diário conta dias seguidos e não repete o mesmo dia', () => {
-    let progress = markDaily(emptyProgress(), '2026-12-22')
+    let progress = markDaily(emptyProgress(), '2026-12-22', garden.id)
     expect(progress.daily).toEqual({ date: '2026-12-22', streak: 1 })
-    expect(markDaily(progress, '2026-12-22').daily.streak).toBe(1)
-    progress = markDaily(progress, '2026-12-23')
+    expect(markDaily(progress, '2026-12-22', garden.id).daily.streak).toBe(1)
+    progress = markDaily(progress, '2026-12-23', ark.id)
     expect(progress.daily.streak).toBe(2)
-    expect(markDaily(progress, '2026-12-27').daily.streak).toBe(1)
+    expect(markDaily(progress, '2026-12-27', ark.id).daily.streak).toBe(1)
   })
 })
 
@@ -208,10 +219,23 @@ describe('peregrino e cronómetro', () => {
   })
 
   test('as estrelas somam-se e abrem as roupas por ordem', () => {
-    const progress = { ...emptyProgress(), stars: { [garden.id]: 3, [ark.id]: 3, [david.id]: 3 } }
-    expect(totalStars(progress)).toBe(9)
-    expect(unlockedOutfits(progress).map((outfit) => outfit.id)).toEqual(['peregrino', 'pastor'])
-    expect(OUTFITS.map((outfit) => outfit.stars)).toEqual([0, 9, 21, 36])
+    /** As três estrelas de cada uma das primeiras `n` histórias. */
+    const estrelas = (n: number) =>
+      Object.fromEntries(levels.slice(0, n).map((item) => [item.id, 3]))
+    const com30 = { ...emptyProgress(), stars: estrelas(10) }
+    expect(totalStars(com30)).toBe(30)
+    expect(unlockedOutfits(com30).map((outfit) => outfit.id)).toEqual(['peregrino', 'pastor'])
+
+    const com60 = { ...emptyProgress(), stars: estrelas(20) }
+    expect(unlockedOutfits(com60).map((outfit) => outfit.id)).toEqual([
+      'peregrino',
+      'pastor',
+      'tunica',
+    ])
+
+    const com90 = { ...emptyProgress(), stars: estrelas(30) }
+    expect(unlockedOutfits(com90).map((outfit) => outfit.id)).toHaveLength(4)
+    expect(OUTFITS.map((outfit) => outfit.stars)).toEqual([0, 30, 60, 90])
   })
 
   test('a roupa escolhida fica guardada, e uma roupa inventada volta à primeira', () => {
@@ -267,40 +291,50 @@ describe('moedas, cartões e baús', () => {
   })
 
   test('o diário paga moedas e um cartão por dia, e repetir o dia não soma', () => {
-    const um = markDaily(emptyProgress(), '2026-12-22')
+    const um = markDaily(emptyProgress(), '2026-12-22', garden.id)
     expect(um.coins).toBe(COINS_PER_DAY)
-    expect(um.cards).toEqual([dayCard('2026-12-22')])
-    const dois = markDaily(um, '2026-12-22')
+    expect(um.cards).toEqual([dayCard('2026-12-22', garden.id)])
+    const dois = markDaily(um, '2026-12-22', garden.id)
     expect(dois).toBe(um)
-    const tres = markDaily(um, '2026-12-23')
+    const tres = markDaily(um, '2026-12-23', ark.id)
     expect(tres.coins).toBe(2 * COINS_PER_DAY)
     expect(tres.daily.streak).toBe(2)
   })
 
-  test('os baús abrem quando as etapas estão feitas e só pagam uma vez', () => {
+  test('os dez baús abrem nas etapas certas e só pagam uma vez', () => {
     const [primeiro, segundo, terceiro] = CHESTS
     const vazio = emptyProgress()
-    expect(CHESTS.map((chest) => chestStatus(vazio, chest))).toEqual(
-      CHESTS.map(() => 'fechado')
-    )
+    expect(CHESTS).toHaveLength(10)
+    expect(CHESTS.map((chest) => chest.after)).toEqual([4, 8, 12, 16, 20, 24, 28, 32, 36, 40])
+    expect(CHESTS.map((chest) => chestStatus(vazio, chest))).toEqual(CHESTS.map(() => 'fechado'))
 
-    const tres = { ...vazio, completed: levels.slice(0, 3).map((level) => level.id) }
-    expect(chestStatus(tres, primeiro)).toBe('pronto')
-    expect(chestStatus(tres, segundo)).toBe('fechado')
+    const quatro = { ...vazio, completed: levels.slice(0, 4).map((level) => level.id) }
+    expect(chestStatus(quatro, primeiro)).toBe('pronto')
+    expect(chestStatus(quatro, segundo)).toBe('fechado')
 
-    const aberto = openChest(tres, primeiro)
+    const aberto = openChest(quatro, primeiro)
     expect(chestStatus(aberto, primeiro)).toBe('aberto')
     expect(aberto.coins).toBe(15)
     expect(openChest(aberto, primeiro)).toBe(aberto)
 
-    const seis = { ...aberto, completed: levels.slice(0, 6).map((level) => level.id) }
-    expect(openChest(seis, segundo).bonusHints).toBe(2)
+    const oito = { ...aberto, completed: levels.slice(0, 8).map((level) => level.id) }
+    expect(openChest(oito, segundo).bonusHints).toBe(2)
 
-    const nove = { ...seis, completed: levels.slice(0, 9).map((level) => level.id) }
-    const comCartao = openChest(nove, terceiro)
+    const doze = { ...oito, completed: levels.slice(0, 12).map((level) => level.id) }
+    const comCartao = openChest(doze, terceiro)
     expect(comCartao.cards).toContain('ouro:promessa')
     expect(comCartao.coins).toBe(15)
     expect(GOLDEN_CARDS.map((card) => card.id)).toContain('ouro:promessa')
+  })
+
+  test('o chefe de cada capítulo entrega o cartão dourado do capítulo', () => {
+    const capitulos = chapterViews()
+    const progress = capitulos.reduce((p, chapter) => completo(p, chapter.chief), emptyProgress())
+    for (const chapter of capitulos) {
+      expect(progress.cards).toContain(levelCard(chapter.chief.id))
+      expect(progress.cards).toContain(chapterCard(chapter.id)!.id)
+    }
+    expect(new Set(capitulos.map((chapter) => chapterCard(chapter.id)?.id)).size).toBe(6)
   })
 
   test('um baú fechado não abre, mesmo que se insista', () => {
@@ -322,14 +356,28 @@ describe('moedas, cartões e baús', () => {
     const progress = {
       ...emptyProgress(),
       coins: 90,
-      cards: [levelCard(garden.id), 'dia:2026-12-20', 'nivel:inventado', 'ouro:vitoria'],
+      cards: [
+        levelCard(garden.id),
+        // Formato antigo, só com o dia: lê-se e completa-se com a história da altura.
+        'dia:2026-12-20',
+        // Formato novo: o dia e a história que saiu.
+        'dia:2026-12-21:zaqueu',
+        'nivel:inventado',
+        'ouro:vitoria',
+      ],
       chests: ['bau-1', 'bau-99'],
       bonusHints: 3,
     }
     saveProgress(progress)
     const lido = loadProgress()
     expect(lido.coins).toBe(90)
-    expect(lido.cards).toEqual([levelCard(garden.id), 'dia:2026-12-20', 'ouro:vitoria'])
+    const antigo = lido.cards.find((id) => id.startsWith('dia:2026-12-20:'))
+    expect(antigo).toBeTruthy()
+    expect(readDayCard(antigo!)?.levelId).toBeTruthy()
+    expect(lido.cards).toContain('dia:2026-12-21:zaqueu')
+    expect(lido.cards).toContain(levelCard(garden.id))
+    expect(lido.cards).toContain('ouro:vitoria')
+    expect(lido.cards).not.toContain('nivel:inventado')
     expect(lido.chests).toEqual(['bau-1'])
     expect(lido.bonusHints).toBe(3)
   })

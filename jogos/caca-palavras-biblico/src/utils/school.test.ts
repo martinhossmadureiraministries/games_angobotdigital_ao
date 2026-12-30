@@ -15,7 +15,7 @@ test('o resumo diz a história, o tabuleiro e os números da aula', () => {
     right: true,
   })
   expect(texto).toContain('Caça-Palavras Bíblico — Modo Escola')
-  expect(texto).toContain('A Arca de Noé (2 de 15)')
+  expect(texto).toContain('A Arca de Noé (4 de 40)')
   expect(texto).toContain('Palavras: 8 de 8 · Dicas: 1 · Pergunta: certa')
   expect(texto).toContain('Na aula: 2 tabuleiros · 16 palavras · 1 dica · 1 de 2 perguntas certas')
   expect(texto).toContain('AngoBot Digital AO')

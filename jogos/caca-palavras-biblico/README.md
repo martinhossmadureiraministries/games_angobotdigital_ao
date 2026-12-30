@@ -1,6 +1,6 @@
 # Caça-Palavras Bíblico
 
-Quinze histórias da Bíblia num caça-palavras com cronómetro, quatro modos de jogo e um mascote que ajuda. Funciona sem internet.
+Quarenta histórias da Bíblia, da Criação a Pentecostes, num caça-palavras com cronómetro, cinco modos de jogo e um mascote que ajuda. Funciona sem internet.
 
 ![Ecrã do jogo](arte/ecra-do-jogo.jpg)
 
@@ -24,7 +24,7 @@ npm run dev        # abre em http://localhost:5173
 
 | Modo | Como funciona |
 | --- | --- |
-| **Aventura** | As 15 etapas por ordem. Cada etapa ganha de 1 a 3 estrelas e abre a seguinte. |
+| **Aventura** | As 40 etapas por ordem bíblica, em seis capítulos com faixa e chefe. Cada etapa ganha de 1 a 3 estrelas e abre a seguinte. |
 | **Clássico** | As mesmas histórias, à escolha, sem pressa de subir. |
 | **Desafio** | Um minuto por tabuleiro, com uma história sorteada. A melhor pontuação fica guardada. |
 | **Diário** | Um tabuleiro por dia, igual para todos, escolhido pela data. Conta os dias seguidos. |
@@ -40,9 +40,9 @@ Feito para uma aula: não há cronómetro e as histórias não estão trancadas.
 
 Cada **estrela nova** vale 10 moedas e cada dia de Diário vale 5. Quando a dica acaba, o botão ao lado deixa comprar outra por 20 moedas.
 
-A **colecção** (botão no menu) guarda um cartão por nível concluído, um por dia de Diário e os três dourados que saem dos baús: os que faltam aparecem em cinzento, com a imagem e a referência.
+A **colecção** (botão no menu) guarda um cartão por história concluída — agrupados pelos mesmos capítulos do caminho —, um por dia de Diário e nove dourados (três dos baús, seis dos chefes de capítulo): os que faltam aparecem em cinzento, com a imagem e a referência.
 
-Na Aventura, por baixo do caminho, há **cinco baús**, um a cada três etapas. Abrem sozinhos quando as três etapas daquele grupo estão concluídas: dão moedas, dicas para o próximo tabuleiro novo ou um cartão dourado. Estão em `src/data/chests.ts` e o prémio de cada um é uma linha só.
+Na Aventura, por baixo do caminho, há **dez baús**, um a cada quatro etapas. Abrem sozinhos quando as quatro etapas daquele grupo estão concluídas: dão moedas, dicas para o próximo tabuleiro novo ou um cartão dourado. Estão em `src/data/chests.ts` e o prémio de cada um é uma linha só.
 
 Em cada nível há também uma **palavra bónus**, escondida fora do caminho das outras: não está na lista, não conta para as estrelas e não fecha o nível — dá **uma dica extra**. Quando a encontras, o jogo mostra-a debaixo da lista («Palavra bónus: RIOS»). Está no campo `bonus` de cada nível em `src/data/levels.ts`.
 
@@ -63,7 +63,7 @@ São duas imagens do mesmo tamanho, uma com os olhos abertos e outra fechada, tr
 
 Com «movimento reduzido» no sistema, fica parado e não pisca.
 
-As roupas abrem com as estrelas da Aventura (45 no total): Peregrino a 0, Pastor a 9, Escriba a 21 e Em oração a 36. Escolhem-se no botão **Peregrino** do menu e ficam guardadas. Cada roupa é um par de imagens do mesmo tamanho; para acrescentar outra, usa os recortes de `arte/mascote/recortes/`, gera o par e junta-a a `src/data/outfits.ts`.
+As roupas abrem com as estrelas da Aventura (120 no total): Peregrino a 0, Pastor a 30, Escriba a 60 e Em oração a 90. Escolhem-se no botão **Peregrino** do menu e ficam guardadas. Cada roupa é um par de imagens do mesmo tamanho; para acrescentar outra, usa os recortes de `arte/mascote/recortes/`, gera o par e junta-a a `src/data/outfits.ts`.
 
 ## Juntar um nível
 
@@ -71,7 +71,7 @@ As roupas abrem com as estrelas da Aventura (45 no total): Peregrino a 0, Pastor
 2. Junta o nível à lista em `src/data/levels.ts`, no sítio que quiseres, com a sua palavra `bonus` (fora da lista `words` e com 3 a 7 letras, para caber).
 3. Corre `npm test`: avisa se faltar a imagem, se o `id` se repetir ou se uma palavra não couber.
 
-Cada palavra tem pelo menos 3 letras e, no máximo, o tamanho do tabuleiro. São 10 casas por lado; para palavras mais compridas, usa `size: 12`, por exemplo.
+Cada palavra tem pelo menos 3 letras e, no máximo, o tamanho do tabuleiro. O tabuleiro cresce com a história: **10 casas** nas 15 primeiras etapas, **12** da 16.ª à 30.ª e **14** nas últimas dez. A regra está em `sizeAt` (`src/data/levels.ts`); um nível pode pedir outro tamanho com `size`, como Os dez mandamentos, que precisa de 12 para «MANDAMENTOS».
 
 **Depois de publicar o jogo, não mudes o `id` de um nível.** É por ele que o progresso de cada jogador fica guardado. O resto pode mudar: se mudares as palavras, quem tinha esse nível a meio recebe um tabuleiro novo e não perde o que já concluiu.
 
@@ -83,10 +83,11 @@ Cada palavra tem pelo menos 3 letras e, no máximo, o tamanho do tabuleiro. São
 | `src/components` | Cabeçalho, tabuleiro, mascote e diálogos |
 | `src/hooks` | Cronómetro e botão Voltar |
 | `src/data/levels.ts` | Níveis, dificuldades e tempos |
-| `src/data/modes.ts` | Os quatro modos, com o nome e a descrição que o menu mostra |
+| `src/data/modes.ts` | Os cinco modos, com o nome e a descrição que o menu mostra |
 | `src/utils/board.ts` | Gera o tabuleiro e reconhece as palavras |
 | `src/utils/blocklist.ts` | Palavras impróprias que não podem aparecer entre as letras soltas |
-| `src/data/chests.ts` | Os cinco baús da Aventura e os cartões dourados |
+| `src/data/chests.ts` | Os dez baús da Aventura e os cartões dourados |
+| `src/data/chapters.ts` | Os seis capítulos da Aventura, com o chefe de cada um |
 | `src/data/questions.ts` | A pergunta de cada história, no Modo Escola |
 | `src/utils/progress.ts` | Guarda e lê o progresso, as estrelas, as moedas, os cartões e o Diário |
 | `src/utils/day.ts` | Data do Diário e a semente que dá sempre o mesmo tabuleiro |

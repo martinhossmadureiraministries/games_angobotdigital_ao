@@ -1,5 +1,7 @@
 import { ArrowLeft, GraduationCap, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
 import { levels, storyImage } from '../data/levels'
+import { chapterViews } from '../data/chapters'
 import { QUESTIONS } from '../data/questions'
 import { DIFFICULTIES } from '../data/levels'
 import type { Progress } from '../utils/progress'
@@ -18,6 +20,16 @@ type Props = {
 export function School({ progress, onPlay, onReset, onBack }: Props) {
   const aula = progress.school
   const temAula = aula.boards > 0
+  const chapters = chapterViews()
+  /** 'todos' mostra as 40; um capítulo mostra só as histórias desse grupo. */
+  const [filtro, setFiltro] = useState('todos')
+  const abertas = levels
+    .map((level, index) => ({ level, index }))
+    .filter(({ level }) => {
+      if (filtro === 'todos') return true
+      const chapter = chapters.find((item) => item.id === filtro)
+      return chapter ? chapter.levels.some((item) => item.id === level.id) : true
+    })
 
   return (
     <section className="levels-wrap">
@@ -49,8 +61,28 @@ export function School({ progress, onPlay, onReset, onBack }: Props) {
             </button>
           </div>
 
+          <div className="school-filter" role="group" aria-label="Filtrar por capítulo">
+            <button
+              className={filtro === 'todos' ? 'is-on' : ''}
+              onClick={() => setFiltro('todos')}
+              aria-pressed={filtro === 'todos'}
+            >
+              Todas
+            </button>
+            {chapters.map((chapter) => (
+              <button
+                key={chapter.id}
+                className={filtro === chapter.id ? 'is-on' : ''}
+                onClick={() => setFiltro(chapter.id)}
+                aria-pressed={filtro === chapter.id}
+              >
+                {chapter.name}
+              </button>
+            ))}
+          </div>
+
           <div className="levels-grid">
-            {levels.map((level, i) => {
+            {abertas.map(({ level, index: i }) => {
               const pergunta = QUESTIONS[level.id]
               return (
                 <button

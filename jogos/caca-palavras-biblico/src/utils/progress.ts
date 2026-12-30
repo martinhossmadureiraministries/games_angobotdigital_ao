@@ -1,8 +1,9 @@
 import { DEFAULT_SIZE, DIFFICULTIES, levels, type LevelDef } from '../data/levels'
 import { clean, line, spell, type Game } from './board'
-import { nextDay } from './day'
+import { dayNumber, nextDay } from './day'
 import { DEFAULT_OUTFIT, OUTFITS } from '../data/outfits'
-import { CHESTS, GOLDEN_CARDS, type ChestDef } from '../data/chests'
+import { CHESTS, GOLDEN_CARDS, chapterCard, type ChestDef } from '../data/chests'
+import { chapterOf, isChief } from '../data/chapters'
 
 export type Progress = {
   /** Os níveis são guardados pelo id, por isso a lista pode mudar de ordem ou crescer. */
@@ -19,7 +20,7 @@ export type Progress = {
   outfit: string
   /** Moedas: as estrelas, os dias do Diário e os baús pagam em moedas. */
   coins: number
-  /** Cartões de versículo: 'nivel:<id>' e 'dia:<data>', mais os dourados dos baús. */
+  /** Cartões de versículo: 'nivel:<id>', 'dia:<data>:<id>' e os dourados. */
   cards: string[]
   /** Baús da Aventura já abertos (ver src/data/chests.ts). */
   chests: string[]
@@ -53,7 +54,22 @@ export const COINS_PER_DAY = 5
 export const HINT_PRICE = 20
 
 export const levelCard = (id: string) => `nivel:${id}`
-export const dayCard = (date: string) => `dia:${date}`
+/** O cartão do Diário guarda o dia e a história que saiu nesse dia. */
+export const dayCard = (date: string, levelId: string) => `dia:${date}:${levelId}`
+
+/** Separa um cartão do Diário nas duas partes. Cartões antigos vêm só com o dia. */
+export function readDayCard(id: string): { date: string; levelId?: string } | null {
+  const match = /^dia:(\d{4}-\d{2}-\d{2})(?::([a-z0-9-]+))?$/.exec(id)
+  if (!match) return null
+  return { date: match[1], levelId: match[2] }
+}
+
+/**
+ * O cartão do dia, antes de as histórias serem 40, mostrava a história pela
+ * posição (`levels[dayNumber(data) % 15]`). Serve para ler os que já estão guardados.
+ */
+const legacyDayLevel = (date: string) =>
+  LEGACY_ORDER[((dayNumber(date) % LEGACY_ORDER.length) + LEGACY_ORDER.length) % LEGACY_ORDER.length]
 
 const withCard = (cards: string[], id: string) => (cards.includes(id) ? cards : [...cards, id])
 
@@ -188,6 +204,9 @@ export function markFound(
   if (!done || !game) return next
   const antes = next.stars[level.id] ?? 0
   const stars = Math.max(antes, starsFor(level, game, timed))
+  // O chefe do capítulo entrega também o cartão dourado desse capítulo.
+  const chapter = isChief(level.id) ? chapterOf(level.id) : undefined
+  const dourado = chapter ? chapterCard(chapter.id) : undefined
   return {
     ...next,
     completed: next.completed.includes(level.id)
@@ -196,19 +215,22 @@ export function markFound(
     stars: { ...next.stars, [level.id]: stars },
     // Só as estrelas novas se pagam.
     coins: next.coins + (stars - antes) * COINS_PER_STAR,
-    cards: withCard(next.cards, levelCard(level.id)),
+    cards: withCard(
+      dourado ? withCard(next.cards, dourado.id) : next.cards,
+      levelCard(level.id)
+    ),
   }
 }
 
 /** Marca o Diário de um dia e conta os dias seguidos. Repetir o mesmo dia não soma. */
-export function markDaily(progress: Progress, date: string): Progress {
+export function markDaily(progress: Progress, date: string, levelId: string): Progress {
   if (progress.daily.date === date) return progress
   const seguido = progress.daily.date !== '' && nextDay(progress.daily.date) === date
   return {
     ...progress,
     daily: { date, streak: seguido ? progress.daily.streak + 1 : 1 },
     coins: progress.coins + COINS_PER_DAY,
-    cards: withCard(progress.cards, dayCard(date)),
+    cards: withCard(progress.cards, dayCard(date, levelId)),
   }
 }
 
@@ -318,10 +340,13 @@ const isWhole = (value: unknown, min: number, max: number): value is number =>
 
 /** Lê um tabuleiro guardado. Se estiver estragado, ou as palavras do nível tiverem mudado, null. */
 function parseBoard(level: LevelDef, raw: unknown): Game | null {
-  const size = level.size ?? DEFAULT_SIZE
+  // O tamanho guardado manda: quem começou um tabuleiro de 10×10 antes de o nível
+  // crescer para 12×12 continua a jogá-lo como estava.
+  const esperado = level.size ?? DEFAULT_SIZE
+  if (!isObject(raw)) return null
+  const size = isWhole(raw.size, 6, 16) ? raw.size : esperado
   const cells = size * size
   const words = level.words.map(clean)
-  if (!isObject(raw) || raw.size !== size) return null
   if (typeof raw.letters !== 'string' || !/^[A-Z]+$/.test(raw.letters)) return null
   if (raw.letters.length !== cells) return null
   const letters = [...raw.letters]
@@ -400,9 +425,14 @@ export function parseProgress(raw: unknown, list = levels): Progress | null {
   const validCard = (id: unknown): id is string =>
     typeof id === 'string' &&
     (list.some((level) => levelCard(level.id) === id) ||
-      /^dia:\d{4}-\d{2}-\d{2}$/.test(id) ||
+      readDayCard(id) !== null ||
       GOLDEN_CARDS.some((card) => card.id === id))
-  const cards = Array.isArray(raw.cards) ? raw.cards.filter(validCard) : []
+  // Os cartões antigos do Diário só tinham o dia: completa-se com a história dessa altura.
+  const cards = (Array.isArray(raw.cards) ? raw.cards.filter(validCard) : []).map((id) => {
+    const dia = readDayCard(id)
+    if (!dia || dia.levelId) return id
+    return dayCard(dia.date, legacyDayLevel(dia.date))
+  })
   // Os níveis concluídos dão sempre o cartão, mesmo que o guardado se tenha perdido.
   for (const id of progress.completed) cards.push(levelCard(id))
   progress.cards = [...new Set(cards)]
@@ -430,8 +460,11 @@ export function parseProgress(raw: unknown, list = levels): Progress | null {
     if (game) progress.boards[level.id] = game
   }
   const current = list.findIndex((level) => level.id === raw.current)
-  const index =
-    current >= 0 && isUnlocked(progress, current, list) ? current : firstPending(progress, list)
+  // A história guardada manda se estiver aberta; um tabuleiro a meio também conta,
+  // mesmo que a ordem nova a tenha deixado para trás.
+  const aberta =
+    current >= 0 && (isUnlocked(progress, current, list) || progress.boards[list[current].id])
+  const index = aberta ? current : firstPending(progress, list)
   progress.current = list[Math.max(0, index)].id
   return progress
 }

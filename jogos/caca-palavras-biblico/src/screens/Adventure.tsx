@@ -1,6 +1,7 @@
-import { Check, Coins, Lock, Sparkles, Star } from 'lucide-react'
+import { Check, Coins, Crown, LocateFixed, Lock, Sparkles, Star } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChestDef } from '../data/chests'
+import { chapterAt, chapterViews } from '../data/chapters'
 import { levels, storyImage } from '../data/levels'
 import { ChestRow } from '../components/Chests'
 import { isUnlocked, openBoard, type Progress } from '../utils/progress'
@@ -23,11 +24,20 @@ function Stars({ count }: { count: number }) {
   )
 }
 
+/**
+ * O caminho das 40 histórias, com uma faixa por capítulo. A última etapa de cada
+ * capítulo é chefe (moldura dourada) e entrega o cartão dourado do capítulo.
+ */
 export function Adventure({ progress, onPlay, onLocked, onOpenChest }: Props) {
   const total = levels.reduce((sum, level) => sum + (progress.stars[level.id] ?? 0), 0)
   const [locked, setLocked] = useState(-1)
   const timer = useRef(0)
+  const bands = useRef<Record<string, HTMLDivElement | null>>({})
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  const chapters = chapterViews()
+  const onde = levels.findIndex((level) => level.id === progress.current)
+  const meu = chapterAt(onde >= 0 ? onde : 0)
 
   function choose(index: number) {
     if (isUnlocked(progress, index)) return onPlay(index)
@@ -35,6 +45,13 @@ export function Adventure({ progress, onPlay, onLocked, onOpenChest }: Props) {
     setLocked(index)
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setLocked(-1), 2200)
+  }
+
+  function ondeEstou() {
+    const band = meu && bands.current[meu.id]
+    if (!band) return
+    band.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    band.focus({ preventScroll: true })
   }
 
   return (
@@ -57,6 +74,9 @@ export function Adventure({ progress, onPlay, onLocked, onOpenChest }: Props) {
                 <Coins size={18} />
                 <span>{progress.coins}</span>
               </span>
+              <button className="where-am-i" onClick={ondeEstou}>
+                <LocateFixed size={16} /> Onde estou
+              </button>
             </div>
           </div>
 
@@ -69,41 +89,76 @@ export function Adventure({ progress, onPlay, onLocked, onOpenChest }: Props) {
             </div>
           )}
 
-          <ol className="trail">
-            {levels.map((level, i) => {
-              const unlocked = isUnlocked(progress, i)
-              const done = progress.completed.includes(level.id)
-              const stars = progress.stars[level.id] ?? 0
-              const board = openBoard(progress, level)
-              return (
-                <li key={level.id} className="trail-step">
-                  <button
-                    className={`step ${unlocked ? '' : 'is-locked'} ${
-                      level.id === progress.current && unlocked ? 'is-current' : ''
-                    }`}
-                    onClick={() => choose(i)}
-                    aria-disabled={!unlocked}
-                    aria-label={`Etapa ${i + 1}: ${level.name}${
-                      unlocked ? '' : ' (bloqueada)'
-                    }${done ? ', concluída' : ''}`}
-                  >
-                    <span className="step-bubble">
-                      <img src={storyImage(level)} alt="" loading="lazy" />
-                      <b>{unlocked ? i + 1 : <Lock size={18} />}</b>
-                      {done && (
-                        <span className="step-done">
-                          <Check size={14} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="step-name">{level.name}</span>
-                    <Stars count={stars} />
-                    {board && <span className="step-half">a meio</span>}
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
+          {chapters.map((chapter, c) => {
+            const feitas = chapter.levels.filter((level) => progress.completed.includes(level.id))
+              .length
+            const estrelas = chapter.levels.reduce(
+              (sum, level) => sum + (progress.stars[level.id] ?? 0),
+              0
+            )
+            return (
+              <div className="chapter" key={chapter.id}>
+                <div
+                  className={`chapter-band ${chapter.id === meu?.id ? 'is-here' : ''}`}
+                  ref={(node) => {
+                    bands.current[chapter.id] = node
+                  }}
+                  tabIndex={-1}
+                >
+                  <h3>
+                    <b>{c + 1}</b> {chapter.name}
+                  </h3>
+                  <span>
+                    {feitas} de {chapter.levels.length} · {estrelas}/{chapter.levels.length * 3}{' '}
+                    estrelas
+                  </span>
+                </div>
+
+                <ol className="trail">
+                  {chapter.levels.map((level, i) => {
+                    const index = chapter.start + i
+                    const unlocked = isUnlocked(progress, index)
+                    const done = progress.completed.includes(level.id)
+                    const stars = progress.stars[level.id] ?? 0
+                    const board = openBoard(progress, level)
+                    const chief = level.id === chapter.chief.id
+                    return (
+                      <li key={level.id} className="trail-step">
+                        <button
+                          className={`step ${unlocked ? '' : 'is-locked'} ${
+                            level.id === progress.current && unlocked ? 'is-current' : ''
+                          } ${chief ? 'is-chief' : ''}`}
+                          onClick={() => choose(index)}
+                          aria-disabled={!unlocked}
+                          aria-label={`Etapa ${index + 1}: ${level.name}${
+                            chief ? ', chefe do capítulo' : ''
+                          }${unlocked ? '' : ' (bloqueada)'}${done ? ', concluída' : ''}`}
+                        >
+                          <span className="step-bubble">
+                            <img src={storyImage(level)} alt="" loading="lazy" />
+                            <b>{unlocked ? index + 1 : <Lock size={18} />}</b>
+                            {chief && (
+                              <span className="step-chief" title="Chefe do capítulo">
+                                <Crown size={13} aria-hidden="true" />
+                              </span>
+                            )}
+                            {done && (
+                              <span className="step-done">
+                                <Check size={14} />
+                              </span>
+                            )}
+                          </span>
+                          <span className="step-name">{level.name}</span>
+                          <Stars count={stars} />
+                          {board && <span className="step-half">a meio</span>}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </div>
+            )
+          })}
 
           <ChestRow progress={progress} onOpen={onOpenChest} />
         </div>

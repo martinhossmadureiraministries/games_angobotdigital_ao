@@ -28,15 +28,19 @@ O plano para crescer o jogo por fases. Cada fase pode ser publicada sozinha: o j
 - [x] **Resumo no fim**: palavras encontradas, dicas usadas e a pergunta certa ou errada, mais o total da aula.
 - [x] **Partilhar o resumo** por texto: usa a partilha do telemóvel quando existe e, quando não, copia o texto; o resumo fica sempre à vista para se copiar à mão.
 
-## Fase 4 — Mais histórias (à tua escolha)
+## Fase 4 — Mais histórias (feita: proposta C)
 
-O estudo das duas formas de crescer está em **[FASE4.md](FASE4.md)**, com as 40 histórias já escolhidas, as palavras, os bónus e as perguntas da Escola.
+O estudo das três formas de crescer está em **[FASE4.md](FASE4.md)**, com as 40 histórias já escolhidas, as palavras, os bónus e as perguntas da Escola. Ficou a **C — capítulos dentro da mesma lista**.
 
-- **A — Capítulos**: um mapa com seis capítulos, cada um com o seu caminho e um nível chefe.
-- **B — Lista corrida**: as 40 etapas no mesmo caminho, sem chefes.
-- **C — Capítulos dentro da lista (recomendada)**: o caminho único da B com as faixas e os chefes da A.
-
-As três trazem 25 histórias novas, tabuleiros de 12×12 e 14×14 e dez baús. Falta escolher o caminho e dizer se as 15 histórias de hoje podem ser reordenadas pela ordem bíblica.
+- [x] **As 40 histórias pela ordem bíblica**, em seis capítulos: Origens, Egipto e deserto, Juízes e reis, Profetas e exílio, Nascimento e milagres, Caminho e vitória.
+- [x] **Faixa de capítulo no caminho**, com «3 de 8» e as estrelas do grupo, e o botão **Onde estou**. A última etapa de cada capítulo é chefe, com moldura dourada.
+- [x] **Cartão dourado do chefe**: seis cartões novos na colecção, que passa a ter 49 (40 histórias + 9 dourados).
+- [x] **Tabuleiros maiores**: 10 casas até à 15.ª etapa, 12 até à 30.ª, 14 nas últimas dez.
+- [x] **Dez baús**, um a cada quatro etapas, com os cinco ids antigos mantidos.
+- [x] **Roupas** a 0, 30, 60 e 90 estrelas (120 no total).
+- [x] **Diário com a história no cartão** (`dia:2026-12-22:arca-de-noe`), a ler também os cartões antigos sem história.
+- [x] **Modo Escola com filtro por capítulo** e 40 perguntas.
+- [x] **Arte das 25 histórias novas**: as 25 imagens em `src/assets/historias/`, a 960×320, no estilo das primeiras.
 
 ## Regras que não mudam
 

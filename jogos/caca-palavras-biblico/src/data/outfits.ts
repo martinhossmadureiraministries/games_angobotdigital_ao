@@ -9,7 +9,7 @@ import oracaoPisca from '../assets/oracao-pisca.webp'
 
 /**
  * As roupas do Peregrino Angobot. Desbloqueiam-se com as estrelas da Aventura:
- * são 45 no total (15 níveis × 3 estrelas).
+ * são 120 no total (40 histórias × 3 estrelas), e a última roupa abre a 90.
  */
 export interface Outfit {
   id: string
@@ -34,7 +34,7 @@ export const OUTFITS: Outfit[] = [
     id: 'pastor',
     name: 'Pastor',
     about: 'Com o cajado na mão, como quem guia o rebanho.',
-    stars: 9,
+    stars: 30,
     foto: pastorFoto,
     pisca: pastorPisca,
   },
@@ -42,7 +42,7 @@ export const OUTFITS: Outfit[] = [
     id: 'tunica',
     name: 'Escriba',
     about: 'A túnica azul de quem copia as Escrituras.',
-    stars: 21,
+    stars: 60,
     foto: tunicaFoto,
     pisca: tunicaPisca,
   },
@@ -50,7 +50,7 @@ export const OUTFITS: Outfit[] = [
     id: 'oracao',
     name: 'Em oração',
     about: 'Mãos juntas, para os momentos mais difíceis.',
-    stars: 36,
+    stars: 90,
     foto: oracaoFoto,
     pisca: oracaoPisca,
   },

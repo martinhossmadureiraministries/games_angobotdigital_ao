@@ -1,11 +1,12 @@
 import { Check, Coins, Gift, Lightbulb, Lock, Sparkles } from 'lucide-react'
 import { CHESTS, goldenCard, prizeLabel, prizeShort, type ChestDef } from '../data/chests'
+import { levels } from '../data/levels'
 import { chestStatus, type Progress } from '../utils/progress'
 import { Dialog } from './Dialog'
 
 const PRIZE_ICON = { moedas: Coins, dicas: Lightbulb, cartao: Sparkles }
 
-/** Os cinco baús da Aventura, por baixo do caminho das etapas. */
+/** Os dez baús da Aventura, por baixo do caminho das etapas. */
 export function ChestRow({
   progress,
   onOpen,
@@ -22,7 +23,8 @@ export function ChestRow({
         {CHESTS.map((chest) => {
           const estado = chestStatus(progress, chest)
           const Icon = PRIZE_ICON[chest.prize.kind]
-          const primeiro = chest.after - 2
+          // Cada baú fecha um grupo de quatro etapas (40 etapas, 10 baús).
+          const primeiro = chest.after - levels.length / CHESTS.length + 1
           return (
             <button
               key={chest.id}

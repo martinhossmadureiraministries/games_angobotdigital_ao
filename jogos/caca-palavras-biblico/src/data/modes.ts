@@ -23,7 +23,7 @@ export const MODES: ModeDef[] = [
   {
     id: 'classico',
     name: 'Clássico',
-    about: 'As 15 histórias à tua escolha, sem pressa de subir.',
+    about: 'As 40 histórias à tua escolha, sem pressa de subir.',
     tone: 'laranja',
     fala: 'Escolhe a história que quiseres.',
   },

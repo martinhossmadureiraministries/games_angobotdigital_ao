@@ -33,14 +33,16 @@ describe('gerar o tabuleiro', () => {
   test.each(levels)('$name: as palavras ficam todas legíveis nas direcções permitidas', (def) => {
     const random = seeded(1)
     const { dirCount } = DIFFICULTIES[def.difficulty]
+    const size = def.size ?? 10
     const allowed = ['1,0', '0,1', '1,1', '1,-1', '-1,0', '0,-1', '-1,1', '-1,-1']
     for (let i = 0; i < 40; i++) {
       const game = generateBoard(def, 100, undefined, random)
-      expect(game.letters.join('')).toMatch(/^[A-Z]{100}$/)
+      expect(game.size).toBe(size)
+      expect(game.letters.join('')).toMatch(new RegExp(`^[A-Z]{${size * size}}$`))
       game.paths.forEach((path, w) => {
         expect(spell(game.letters, path)).toBe(clean(def.words[w]))
-        const dx = Math.sign((path.at(-1)! % 10) - (path[0] % 10))
-        const dy = Math.sign(Math.floor(path.at(-1)! / 10) - Math.floor(path[0] / 10))
+        const dx = Math.sign((path.at(-1)! % size) - (path[0] % size))
+        const dy = Math.sign(Math.floor(path.at(-1)! / size) - Math.floor(path[0] / size))
         expect(allowed.slice(0, dirCount)).toContain(`${dx},${dy}`)
       })
     }
@@ -50,9 +52,9 @@ describe('gerar o tabuleiro', () => {
     const random = seeded(2)
     const def = levels.find((l) => l.id === 'daniel-e-os-leoes')!
     for (let i = 0; i < 300; i++) {
-      const { letters, paths } = generateBoard(def, 100, undefined, random)
+      const { letters, paths, size } = generateBoard(def, 100, undefined, random)
       const inWord = (cells: number[]) => paths.some((p) => cells.every((c) => p.includes(c)))
-      expect(findBlocked(letters, 10, inWord)).toBeNull()
+      expect(findBlocked(letters, size, inWord)).toBeNull()
     }
   })
 
